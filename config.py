@@ -5,12 +5,20 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-APP_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = APP_DIR / "config.json"
-EXPORTS_DIR = APP_DIR / "exports"
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+APP_DIR = Path(sys.executable).resolve().parent if IS_FROZEN else Path(__file__).resolve().parent
+# 單檔 .exe 執行時將設定、圖示快取與無損原圖放至 %LOCALAPPDATA%\WhatsAppHDClip，避免弄亂使用者桌面
+DATA_DIR = (
+    Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "WhatsAppHDClip"
+    if IS_FROZEN
+    else APP_DIR
+)
+CONFIG_PATH = DATA_DIR / "config.json"
+EXPORTS_DIR = DATA_DIR / "exports"
 STARTUP_DIR = Path(os.environ.get("APPDATA", "")) / r"Microsoft\Windows\Start Menu\Programs\Startup"
 STARTUP_LNK_NAME = "WhatsApp截圖高清工具.lnk"
 
@@ -61,6 +69,7 @@ def load_config() -> AppConfig:
 
 
 def save_config(cfg: AppConfig) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     CONFIG_PATH.write_text(
         json.dumps(asdict(cfg), ensure_ascii=False, indent=2),
         encoding="utf-8",
@@ -82,17 +91,20 @@ def set_autostart(enabled: bool) -> bool:
             if lnk.exists():
                 lnk.unlink()
             return True
-        vbs_target = APP_DIR / "啟動_WhatsApp截圖高清工具.vbs"
-        if not vbs_target.exists():
+        if IS_FROZEN:
+            target_path = Path(sys.executable).resolve()
+        else:
+            target_path = APP_DIR / "啟動_WhatsApp截圖高清工具.vbs"
+        if not target_path.exists():
             return False
         STARTUP_DIR.mkdir(parents=True, exist_ok=True)
         # 使用 Windows 內建 WScript.Shell 建立標準 .lnk 捷徑
         ps_script = (
             "$ws = New-Object -ComObject WScript.Shell; "
             f"$s = $ws.CreateShortcut('{str(lnk)}'); "
-            f"$s.TargetPath = '{str(vbs_target)}'; "
+            f"$s.TargetPath = '{str(target_path)}'; "
             "$s.Arguments = '--tray'; "
-            f"$s.WorkingDirectory = '{str(APP_DIR)}'; "
+            f"$s.WorkingDirectory = '{str(target_path.parent)}'; "
             "$s.Description = 'WhatsApp 截圖高清防糊工具'; "
             "$s.Save()"
         )

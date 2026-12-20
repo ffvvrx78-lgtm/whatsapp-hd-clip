@@ -787,6 +787,14 @@ class WhatsAppHDApp:
 
 def main() -> int:
     _enable_dpi_awareness()
+    if "--self-test" in sys.argv:
+        # 供打包後快速驗證所有內嵌模組（Tkinter / Pillow / Win32 Tray）可正常載入與啟動
+        ensure_icons()
+        root = tk.Tk()
+        root.withdraw()
+        root.update_idletasks()
+        root.destroy()
+        return 0
     mutex = acquire_single_instance()
     if not mutex:
         return 0

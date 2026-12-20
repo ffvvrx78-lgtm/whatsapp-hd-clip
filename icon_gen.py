@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-from config import APP_DIR
+from config import DATA_DIR
 
-ASSETS_DIR = APP_DIR / "assets"
+ASSETS_DIR = DATA_DIR / "assets"
 ICON_AUTO_PATH = ASSETS_DIR / "tray_auto.ico"
 ICON_HOTKEY_PATH = ASSETS_DIR / "tray_hotkey.ico"
 

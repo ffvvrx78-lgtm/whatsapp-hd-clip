@@ -22,17 +22,22 @@
 
 ---
 
-## 快速開始
+## 快速下載與開始
 
-### 環境需求
-- Windows 10 / 11
-- Python 3.10+ 與 `Pillow`
+### 方式一：免安裝單檔 `.exe`（推薦一般 Windows 用戶，免裝 Python）
+1. 前往 **[Releases 最新版本下載頁](https://github.com/ffvvrx78-lgtm/whatsapp-hd-clip/releases/latest)**，下載 **`WhatsApp-HD-Clip-Windows.exe`**。
+2. 直接雙擊執行即可（設定檔會自動存在本機 `%LOCALAPPDATA%\WhatsAppHDClip`，不會弄亂桌面）。
+   - *首次開啟若出現 Windows 藍色 SmartScreen 提示「已保護您的電腦」，因本工具為免費個人開源軟體未購買商業簽章，點「**其他資訊 → 仍要執行**」即可。*
+
+> 📱 **手機／Mac 免安裝網頁版**：https://ffvvrx78-lgtm.github.io/whatsapp-hd-web/
+
+### 方式二：從原始碼執行（開發者）
+- Windows 10 / 11 + Python 3.10+ 與 `Pillow`
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 啟動方式
 - 雙擊 **`啟動_WhatsApp截圖高清工具.vbs`**（免黑窗啟動，關閉視窗自動縮小到右下角系統匣）。
 - 或以命令列執行：`python app.py`（加 `--tray` 可啟動時直接隱藏至系統匣）。
 
